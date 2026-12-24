@@ -40,6 +40,16 @@ header.top::before{content:"";position:absolute;inset:0;background:var(--hero-sh
 header.top>*{position:relative;z-index:1}
 .hero-badge{display:inline-flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--line);
 border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:var(--accent);backdrop-filter:blur(8px);margin-bottom:14px}
+.top-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.top-badges .hero-badge{margin-bottom:0}
+.presence-pill{display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);
+border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:var(--ink);backdrop-filter:blur(8px)}
+.presence-pill[hidden]{display:none}
+.presence-pill .live-dot{width:9px;height:9px;border-radius:50%;background:#22a35a;flex:none;
+box-shadow:0 0 0 0 rgba(34,163,90,.45);animation:presencePulse 2s infinite}
+.presence-pill svg{width:16px;height:16px;color:var(--accent);flex:none}
+@keyframes presencePulse{0%{box-shadow:0 0 0 0 rgba(34,163,90,.45)}70%{box-shadow:0 0 0 7px rgba(34,163,90,0)}100%{box-shadow:0 0 0 0 rgba(34,163,90,0)}}
+@media (prefers-reduced-motion:reduce){.presence-pill .live-dot{animation:none}}
 h1{font-family:"Bricolage Grotesque","Archivo",sans-serif;font-size:clamp(31px,5.4vw,54px);line-height:1.02;margin:0;
 font-weight:800;letter-spacing:-.02em;max-width:640px}
 h1 .hl{background:linear-gradient(92deg,#e4572e,#ee5d8f 60%,#7c5cd6);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -215,7 +225,14 @@ header.top::before{background:linear-gradient(180deg,rgba(255,243,230,.95) 0%,rg
 <main class="wrap">
 <header class="top">
 <div>
+<div class="top-badges">
 <span class="hero-badge">★ São João de norte a sul · 5 regiões</span>
+<span class="presence-pill" id="presencePill" hidden role="status" aria-live="polite" title="Pessoas com esta página aberta neste momento">
+<span class="live-dot" aria-hidden="true"></span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+<span id="presenceLabel"></span>
+</span>
+</div>
 <h1>Mapa dos <span class="hl">Movimentos Juninos</span> do Brasil</h1>
 <p class="sub">Comece pelas <b>5 regiões</b>: <b class="rc-norte">Norte verde</b>, <b class="rc-nordeste">Nordeste vermelho</b>,
 <b class="rc-centro">Centro-Oeste amarelo</b>, <b class="rc-sudeste">Sudeste azul</b> e <b class="rc-sul">Sul rosa</b>.
@@ -686,6 +703,53 @@ fetch("data:application/octet-stream;base64,eyJ0eXBlIjoiRmVhdHVyZUNvbGxlY3Rpb24i
  renderChrome();
 });
 window.addEventListener("resize",function(){if(viewBox)applyVB(targetBox());});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>
+/* Contador de presença em tempo real (Supabase Realtime Presence).
+   Cada visitante entra com um id aleatório temporário; nenhum dado pessoal
+   é coletado — só a contagem de quem está com a página aberta. Se a
+   conexão falhar, o contador fica escondido em vez de mostrar número errado. */
+(function(){
+var pill=document.getElementById("presencePill");
+var label=document.getElementById("presenceLabel");
+if(!pill||!label||!window.supabase||!window.supabase.createClient)return;
+function hide(){pill.hidden=true;}
+function show(n){
+ if(!n||n<1){hide();return;}
+ label.textContent=(n===1?"1 pessoa olhando agora":n+" pessoas olhando agora");
+ pill.hidden=false;
+}
+var visitorId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+ :"v-"+Date.now()+"-"+Math.random().toString(36).slice(2,12);
+try{
+ var client=window.supabase.createClient(
+  "https://zxkahztxovfkhoqkvimd.supabase.co",
+  "sb_publishable_fZYWLvzT4TvZql2jitqDHw_0v9Ci5OB");
+ var channel=client.channel("movimentos-juninos-presenca",
+  {config:{presence:{key:visitorId}}});
+ function sync(){
+  try{show(Object.keys(channel.presenceState()).length);}
+  catch(e){hide();}
+ }
+ channel
+  .on("presence",{event:"sync"},sync)
+  .on("presence",{event:"join"},sync)
+  .on("presence",{event:"leave"},sync)
+  .subscribe(function(status){
+   if(status==="SUBSCRIBED"){
+    var tracked=channel.track({});
+    if(tracked&&tracked.catch)tracked.catch(hide);
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+    hide();
+   }
+  },30000);
+ window.addEventListener("offline",hide);
+ window.addEventListener("pagehide",function(){
+  try{channel.untrack();}catch(e){}
+ });
+}catch(e){hide();}
+})();
 </script>
 </body>
 </html>
