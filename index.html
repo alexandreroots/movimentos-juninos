@@ -80,12 +80,15 @@ background:linear-gradient(160deg,rgba(207,232,247,.82),rgba(253,238,218,.88)),u
 .toolbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;pointer-events:none}
 .view-title{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800;
 font-size:14px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
-.legend{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:78%}
-.legend span{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;
-font-weight:700;display:inline-flex;gap:6px;align-items:center;backdrop-filter:blur(8px)}
-.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.hint-bar{position:absolute;right:12px;bottom:12px;background:linear-gradient(120deg,#35231a,#6b2d4f);color:#fff6ea;
-border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;max-width:60%;text-align:center;box-shadow:var(--shadow)}
+.map-legend-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+margin-top:10px;padding:10px 12px;background:var(--glass);border:1px solid var(--line);border-radius:20px;
+box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 340px;min-width:0}
+.legend span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;
+font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.hint-bar{background:linear-gradient(120deg,#35231a,#6b2d4f);color:#fff6ea;flex:0 1 auto;
+border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;text-align:center;box-shadow:var(--shadow)}
 .tooltip{position:absolute;display:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 10px;
 font-size:13px;font-weight:700;pointer-events:none;z-index:5}
 .detail{margin-top:16px;padding:0 22px 22px;overflow:hidden}
@@ -194,7 +197,10 @@ color:var(--ink);border-radius:999px;padding:10px 16px;min-height:48px;font:inhe
 header.top{min-height:0;padding:24px 20px;background-position:center}
 header.top::before{background:linear-gradient(180deg,rgba(255,243,230,.95) 0%,rgba(255,243,230,.88) 58%,rgba(255,243,230,.35) 100%)}
 @media (prefers-color-scheme:dark){header.top::before{background:linear-gradient(180deg,rgba(23,16,42,.94) 0%,rgba(23,16,42,.86) 58%,rgba(23,16,42,.4) 100%)}}
-.stage{height:52vh;min-height:340px}.hint-bar{display:none}.legend{max-width:94%}
+.stage{height:52vh;min-height:340px}
+.map-legend-bar{flex-direction:column;align-items:stretch;padding:10px}
+.legend{flex:none;justify-content:center}
+.hint-bar{width:100%}
 .detail,.ranking,.search-results{padding-left:16px;padding-right:16px}
 .detail::before,.search-results::before,.ranking::before{margin-left:-16px;margin-right:-16px}
 .ranking::before{height:128px}
@@ -249,10 +255,13 @@ Toque numa região para ver os estados; num estado, as cidades; numa cidade, <b>
 <div class="toolbar">
 <div class="view-title" id="viewTitle">Brasil inteiro</div>
 </div>
-<div class="legend" id="legend"></div>
-<div class="hint-bar" id="hintBar">Toque numa região colorida para ver os estados dela</div>
 <div class="tooltip" id="tooltip"></div>
 </section>
+
+<div class="map-legend-bar">
+<div class="legend" id="legend" aria-label="Legenda das regiões do mapa"></div>
+<div class="hint-bar" id="hintBar">Toque numa região colorida para ver os estados dela</div>
+</div>
 
 <section class="card detail" id="detail" aria-live="polite"></section>
 
